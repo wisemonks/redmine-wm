@@ -58,4 +58,9 @@ class McpController < ApplicationController
       return
     end
   end
+
+  def api_key_from_request
+    key = super
+    key&.strip
+  end
 end
