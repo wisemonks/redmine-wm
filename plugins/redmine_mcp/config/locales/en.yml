@@ -1,3 +1,4 @@
 # English strings go here for Rails i18n
 en:
-  # my_label: "My label"
+  label_mcp_enabled: "Enable MCP Server"
+  text_mcp_enabled_description: "Enable or disable the Model Context Protocol server integration"

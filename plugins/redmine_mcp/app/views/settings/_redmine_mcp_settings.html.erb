@@ -1,0 +1,5 @@
+<p>
+  <%= content_tag(:label, l(:label_mcp_enabled)) %>
+  <%= check_box_tag 'settings[enabled]', true, @settings['enabled'] %>
+  <%= content_tag(:em, l(:text_mcp_enabled_description), class: 'info') %>
+</p>

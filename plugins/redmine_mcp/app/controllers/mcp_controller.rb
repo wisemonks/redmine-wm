@@ -1,5 +1,6 @@
 class McpController < ApplicationController
   accept_api_auth :handle, :health
+  before_action :check_if_plugin_is_enabled
   skip_before_action :verify_authenticity_token
 
   def handle
@@ -49,5 +50,12 @@ class McpController < ApplicationController
     }
     error[:error][:data] = data if data
     error
+  end
+  
+  def check_if_plugin_is_enabled
+    unless Setting.plugin_redmine_mcp[:enabled]
+      render json: json_rpc_error(-32603, "Internal error"), status: :internal_server_error
+      return
+    end
   end
 end
