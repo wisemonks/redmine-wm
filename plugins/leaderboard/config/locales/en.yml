@@ -12,4 +12,6 @@ en:
   label_add_budget: Add Budget
   label_edit_budget: Edit Budget
   field_private_estimated_hours: Private estimated time
+  field_private_spent_hours: Private spent time
+  field_private_hours: Private spent time
   label_admin_only: Admin only

@@ -14,6 +14,14 @@ module TimeEntryQueryPatch
         :caption => :field_private_estimated_hours, 
         :sortable => "#{Issue.table_name}.private_estimated_hours",
         :totalable => true)
+
+      if User.current.admin?
+        self.available_columns << QueryColumn.new(:private_hours,
+          :sortable => "#{TimeEntry.table_name}.private_hours",
+          :caption => :field_private_hours,
+          :totalable => true
+        )
+      end
     end
   end
 end

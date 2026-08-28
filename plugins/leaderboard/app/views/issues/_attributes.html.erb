@@ -91,6 +91,13 @@
 <p><%= f.hours_field :private_estimated_hours, :size => 3, :required => @issue.required_attribute?('private_estimated_hours') %> <%= l(:field_hours) %> (<%= l(:label_admin_only) %>)</p>
 <% end %>
 
+<% if User.current.admin? && !@issue.new_record? && @issue.total_private_spent_hours > 0 %>
+<p>
+  <label><%= l(:field_private_spent_hours) %></label>
+  <span><%= issue_private_spent_hours_details(@issue) %></span>
+</p>
+<% end %>
+
 <% if @issue.safe_attribute?('done_ratio') && Issue.use_field_for_done_ratio? %>
 <p><%= f.select :done_ratio, ((0..10).to_a.collect {|r| ["#{r*10} %", r*10] }), :required => @issue.required_attribute?('done_ratio') %></p>
 <% end %>

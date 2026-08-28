@@ -290,6 +290,23 @@ module IssuesHelper
     end
   end
 
+  def issue_private_spent_hours_details(issue)
+    if User.current.admin? && issue.total_private_spent_hours > 0
+      path = project_time_entries_path(issue.project, :issue_id => "~#{issue.id}")
+
+      if issue.total_private_spent_hours == issue.private_spent_hours
+        link_to(l_hours_short(issue.private_spent_hours), path)
+      else
+        if %w(system tree hierarchy).include?(Setting.cross_project_subtasks)
+          path = time_entries_path(:issue_id => "~#{issue.id}")
+        end
+        s = issue.private_spent_hours > 0 ? l_hours_short(issue.private_spent_hours) : ""
+        s += " (#{l(:label_total)}: #{link_to l_hours_short(issue.total_private_spent_hours), path})"
+        s.html_safe
+      end
+    end
+  end
+
   def issue_due_date_details(issue)
     return if issue&.due_date.nil?
 
