@@ -1,6 +1,7 @@
 require_relative 'lib/issue_patch'
 require_relative 'lib/journal_patch'
 require_relative 'lib/time_entry_query_patch'
+require_relative 'lib/user_time_entry_limit_hook'
 
 Redmine::Plugin.register :leaderboard do
   name 'Leaderboard plugin'

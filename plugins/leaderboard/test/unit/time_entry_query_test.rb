@@ -9,6 +9,14 @@ class LeaderboardTimeEntryQueryTest < ActiveSupport::TestCase
            :projects_trackers,
            :enabled_modules
 
+  setup do
+    travel_to ActiveSupport::TimeZone['Europe/Vilnius'].local(2026, 11, 10, 12)
+  end
+
+  teardown do
+    travel_back
+  end
+
   def test_totals_for_issue_estimated_hours
     issue = Issue.generate!(:estimated_hours => 5.5)
     issue.update_columns(:private_estimated_hours => 2.25)

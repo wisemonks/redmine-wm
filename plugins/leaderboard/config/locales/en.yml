@@ -13,3 +13,6 @@ en:
   label_edit_budget: Edit Budget
   field_private_estimated_hours: Private estimated time
   label_admin_only: Admin only
+  field_daily_time_entry_limit: Daily time limit (hours)
+  error_time_entry_today_only: Time can only be logged for today (Europe/Vilnius).
+  error_time_entry_working_hours: Time can only be logged Monday to Friday, from 06:00 until 20:00 (Europe/Vilnius).
