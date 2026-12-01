@@ -33,6 +33,32 @@ module McpTools
             },
             required: ['hours']
           }
+        },
+        {
+          name: 'update_time_entry',
+          description: 'Update an existing time entry; omitted fields remain unchanged',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'Time entry ID' },
+              hours: { type: 'number', description: 'Hours spent' },
+              activity_id: { type: 'string', description: 'Activity ID' },
+              comments: { type: 'string', description: 'Description of work done; empty string clears it' },
+              spent_on: { type: 'string', description: 'Date (YYYY-MM-DD)' }
+            },
+            required: ['id']
+          }
+        },
+        {
+          name: 'delete_time_entry',
+          description: 'Permanently delete an existing time entry',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: 'Time entry ID' }
+            },
+            required: ['id']
+          }
         }
       ]
     end
@@ -45,6 +71,10 @@ module McpTools
         list_time_entries(arguments, user)
       when 'create_time_entry'
         create_time_entry(arguments, user)
+      when 'update_time_entry'
+        update_time_entry(arguments, user)
+      when 'delete_time_entry'
+        delete_time_entry(arguments, user)
       else
         format_error("Unknown tool: #{tool_name}")
       end
@@ -138,6 +168,44 @@ module McpTools
         }
       else
         format_error("Failed to create time entry: #{time_entry.errors.full_messages.join(', ')}")
+      end
+    rescue => e
+      format_error(e.message)
+    end
+
+    def update_time_entry(arguments, user)
+      time_entry = TimeEntry.visible(user).find_by(id: arguments['id'])
+      return format_error('Time entry not found or not accessible') unless time_entry
+      return format_error('Permission denied to edit this time entry') unless time_entry.editable_by?(user)
+
+      attributes = arguments.slice('hours', 'activity_id', 'comments', 'spent_on')
+      if attributes.key?('spent_on')
+        begin
+          attributes['spent_on'] = Date.iso8601(attributes['spent_on'].to_s)
+        rescue ArgumentError
+          return format_error("Invalid 'spent_on' date format. Use YYYY-MM-DD")
+        end
+      end
+      time_entry.send(:safe_attributes=, attributes, user)
+
+      if time_entry.save
+        { success: true, time_entry: format_time_entry(time_entry) }
+      else
+        format_error("Failed to update time entry: #{time_entry.errors.full_messages.join(', ')}")
+      end
+    rescue => e
+      format_error(e.message)
+    end
+
+    def delete_time_entry(arguments, user)
+      time_entry = TimeEntry.visible(user).find_by(id: arguments['id'])
+      return format_error('Time entry not found or not accessible') unless time_entry
+      return format_error('Permission denied to delete this time entry') unless time_entry.editable_by?(user)
+
+      if time_entry.destroy && time_entry.destroyed?
+        { success: true, id: time_entry.id }
+      else
+        format_error("Failed to delete time entry: #{time_entry.errors.full_messages.join(', ')}")
       end
     rescue => e
       format_error(e.message)
