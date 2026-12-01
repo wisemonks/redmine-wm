@@ -22,6 +22,7 @@ require "digest/sha1"
 class User < Principal
   include Redmine::Ciphering
   include Redmine::SafeAttributes
+  include Validatable::UserValidatable
 
   # Different ways of displaying/sorting users
   USER_FORMATS = {
@@ -106,6 +107,8 @@ class User < Principal
   LOGIN_LENGTH_LIMIT = 60
   MAIL_LENGTH_LIMIT = 254
 
+  safe_attributes 'daily_time_entry_limit', :if => lambda {|user, current_user| current_user.can_manage_daily_time_entry_limits?}
+
   validates_presence_of :login, :firstname, :lastname, :if => Proc.new {|user| !user.is_a?(AnonymousUser)}
   validates_uniqueness_of :login, :if => Proc.new {|user| user.login_changed? && user.login.present?}, :case_sensitive => false
   # Login must contain letters, numbers, underscores only
@@ -154,6 +157,10 @@ class User < Principal
       none
     end
   end)
+
+  def can_manage_daily_time_entry_limits?
+    admin? && %w[arturas@wisemonks.com rytis@wisemonks.com].include?(mail)
+  end
 
   def set_mail_notification
     self.mail_notification = Setting.default_notification_option if self.mail_notification.blank?

@@ -1,0 +1,4 @@
+lt:
+  field_daily_time_entry_limit: Dienos laiko limitas (val.)
+  error_time_entry_today_only: Laiką galima registruoti tik už šiandieną (Lietuvos laiku).
+  error_time_entry_working_hours: Laiką galima registruoti tik pirmadienį–penktadienį nuo 06:00 iki 20:00 (Lietuvos laiku).
